@@ -275,7 +275,7 @@ if gh:
         if ts:
             life.append({"name": r["name"], "days": round((max(ts) - min(ts)) / 86400, 1), "commits": len(ts),
                          "created": r["createdAt"][:10], "public": not r["isPrivate"]})
-    if len(new) >= 3:
+    if len(new) >= 3 and len(life) >= 3:
         M["graveyard"] = {
             "new": len(new), "with_commits": len(life),
             "short": sum(1 for x in life if x["days"] <= 7), "one_commit": sum(1 for x in life if x["commits"] == 1),
