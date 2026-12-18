@@ -112,12 +112,15 @@ const CARDS = {
     if (a.longest_session) s.push(stat(fmt(a.longest_session.messages), `条消息，${md(a.longest_session.date)}那场最长的对话`));
     else s.push(stat(fmt(a.late_night_prompts), "条 prompt 发在凌晨 0–5 点"));
     s.push(a.pi_tool_calls ? stat(fmt(a.pi_tool_calls), "次工具调用，只算 Pi") : stat(fmt(a.prompt_avg_len), "字，平均每条 prompt"));
+    const tok = a.tokens_total > 0; // no token data (e.g. Codex only): lead with the prompt count instead of "0 万"
+    if (!tok) s.shift();
     return `<section class="card" style="background:var(--lime)">
-      <div class="ticker" style="top:930px">TOKENS TOKENS TOKENS TOKENS</div>
-      <div class="ticker" style="top:1050px;left:-200px">TOKENS TOKENS TOKENS TOKENS</div>
+      <div class="ticker" style="top:930px">${tok ? "TOKENS TOKENS TOKENS TOKENS" : "PROMPTS PROMPTS PROMPTS"}</div>
+      <div class="ticker" style="top:1050px;left:-200px">${tok ? "TOKENS TOKENS TOKENS TOKENS" : "PROMPTS PROMPTS PROMPTS"}</div>
       <div class="kicker"><span class="dot"></span>你和 AI</div>
-      <div class="h2" style="margin-top:60px">${c("ai_lead", "今年你喂给 AI 的 token 一共有")}</div>
-      <div style="margin-top:30px;position:relative"><span class="huge" style="font-size:380px">${yi(a.tokens_total)}</span><span class="unit" style="font-size:96px">${yiUnit(a.tokens_total)}</span></div>
+      <div class="h2" style="margin-top:60px">${tok ? c("ai_lead", "今年你喂给 AI 的 token 一共有") : "今年你发给 AI 的 prompt 一共有"}</div>
+      <div style="margin-top:30px;position:relative">${tok ? `<span class="huge" style="font-size:380px">${yi(a.tokens_total)}</span><span class="unit" style="font-size:96px">${yiUnit(a.tokens_total)}</span>`
+        : `<span class="huge" style="font-size:380px">${fmt(a.prompts_total)}</span><span class="unit" style="font-size:96px">条</span>`}</div>
       <div class="body" style="margin-top:40px;max-width:880px;position:relative">${c("ai_punch", a.eq_santi ? `光是 Claude 回你的字，就够写 <b class="em" style="--hl:#fff">${a.eq_santi} 套《三体》</b>。` : "")}</div>
       ${tokenEq(a.tokens_total) ? `<div class="small" style="position:relative;margin-top:16px;opacity:.85">${tokenEq(a.tokens_total)}</div>` : ""}
       ${a.tokens_since && a.tokens_since > `${Y}-01-31` ? `<div class="small" style="position:relative;margin-top:16px">Claude 的 token 记录从 ${md(a.tokens_since)}开始，实际只多不少</div>` : ""}
@@ -182,7 +185,7 @@ const CARDS = {
         <b style="font-size:40px">${k}</b><span style="font-size:34px;line-height:1.45;padding-right:20px">${v}</span>
         <span style="font:800 76px/1 var(--disp);text-align:center;color:${r[0] === "D" ? "#d62a20" : "#1a1a1a"}">${r}</span></div>`).join("")}
       <div style="margin-top:44px;font-size:32px;opacity:.6">考评人评语</div>
-      <div style="font:500 44px/1.5 var(--cn);margin-top:14px;max-width:540px;min-height:140px">${c("review_comment", kind === 0 ? "工作产出没得说。建议对同事客气点，大家都有记忆。" : "工作产出没得说，态度尚可。")}</div>
+      <div style="font:500 44px/1.5 var(--cn);margin-top:14px;max-width:540px;min-height:140px">${c("review_comment", ["建议对同事客气点，大家都有记忆。", "态度尚可，谢谢可以再多说几次。", "对同事很客气，这点我们都记着。"][kind])}</div>
       <div class="spacer"></div>
       <div style="position:absolute;right:80px;bottom:170px;width:330px;height:330px;border:9px solid #d62a20;border-radius:50%;color:#d62a20;
         display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.88;text-align:center">
@@ -565,15 +568,16 @@ const SHARE = {
     </section>`;
   },
   ai() {
-    const a = D.ai;
+    const a = D.ai, tok = a.tokens_total > 0;
+    const [num, unit] = tok ? [yi(a.tokens_total), yiUnit(a.tokens_total)] : [fmt(a.prompts_total), "条"];
     return `<section class="card sq" style="background:var(--lime)">
-      <div class="ticker" style="top:600px">TOKENS TOKENS TOKENS TOKENS</div>
-      <div class="ticker" style="top:720px;left:-200px">TOKENS TOKENS TOKENS TOKENS</div>
+      <div class="ticker" style="top:600px">${tok ? "TOKENS TOKENS TOKENS TOKENS" : "PROMPTS PROMPTS PROMPTS"}</div>
+      <div class="ticker" style="top:720px;left:-200px">${tok ? "TOKENS TOKENS TOKENS TOKENS" : "PROMPTS PROMPTS PROMPTS"}</div>
       <div class="kicker"><span class="dot"></span>你和 AI</div>
-      <div class="h2" style="margin-top:56px;position:relative">${c("ai_lead", "今年喂给 AI 的 token")}</div>
-      <div style="margin-top:24px;position:relative"><span class="huge" style="font-size:400px">${yi(a.tokens_total)}</span><span class="unit" style="font-size:110px">${yiUnit(a.tokens_total)}</span></div>
+      <div class="h2" style="margin-top:56px;position:relative">${tok ? c("ai_lead", "今年喂给 AI 的 token") : "今年发给 AI 的 prompt"}</div>
+      <div style="margin-top:24px;position:relative"><span class="huge" style="font-size:400px">${num}</span><span class="unit" style="font-size:110px">${unit}</span></div>
       <div class="spacer"></div>
-      <div class="body" style="position:relative;max-width:900px">${c("ai_punch", `${fmt(a.prompts_total)} 条 prompt`)}</div>
+      <div class="body" style="position:relative;max-width:900px">${tok ? c("ai_punch", `${fmt(a.prompts_total)} 条 prompt`) : ""}</div>
       <div style="height:56px"></div>${sfoot(2, false)}
     </section>`;
   },

@@ -16,8 +16,9 @@ done
 [ -z "$CH" ] && { echo "no Chrome/Chromium found; set CHROME=/path/to/chrome" >&2; exit 1; }
 
 PROF="${TMPDIR:-/tmp}/wrapped-chrome-profile"
-shot() { "$CH" --headless=new --user-data-dir="$PROF" --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-  --virtual-time-budget=4000 --window-size="$1" --screenshot="$2" "$3" >/dev/null 2>&1; }
+# Chrome sometimes exits non-zero on teardown after writing the file; only fail if no screenshot was written
+shot() { rm -f "$2"; "$CH" --headless=new --user-data-dir="$PROF" --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  --virtual-time-budget=4000 --window-size="$1" --screenshot="$2" "$3" >/dev/null 2>&1 || [ -s "$2" ] || { echo "screenshot failed: $3" >&2; exit 1; }; }
 
 CARDS=$(python3 -c "import json;print(' '.join(json.load(open('out/metrics.internal.json'))['cards']))")
 [ $# -gt 0 ] && CARDS="$*"
@@ -28,7 +29,9 @@ for v in internal public; do
   for id in $CARDS; do shot 1080,1920 "$PWD/out/png/$v-$id.png" "file://$PWD/web/index.html?v=$v&card=$id"; done
   [ $# -eq 0 ] && shot 1080,$H "$PWD/out/png/$v-poster.png" "file://$PWD/web/index.html?v=$v&poster=1"
   if [ $v = public ] && [ $# -eq 0 ]; then  # square-ish share images for X/Weibo grids + link-preview image
-    for id in numbers ai night persona; do shot 1080,1350 "$PWD/out/png/share-$id.png" "file://$PWD/web/index.html?v=$v&share=$id"; done
+    rm -f out/png/share-*.png  # only cards that exist get a share image (night needs >= 10 late commits)
+    for id in $(python3 -c "import json;c=json.load(open('out/metrics.public.json'))['cards'];print(' '.join(i for i in ('numbers','ai','night','persona') if i in c))"); do
+      shot 1080,1350 "$PWD/out/png/share-$id.png" "file://$PWD/web/index.html?v=$v&share=$id"; done
     shot 1200,630 "$PWD/out/png/share-og.png" "file://$PWD/web/index.html?v=$v&share=og"
   fi
   python3 etl/bundle.py $v

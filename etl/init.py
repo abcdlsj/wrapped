@@ -122,6 +122,8 @@ def main():
     work_git_hosts = sorted({h for h in hosts.values() if h and h not in PUBLIC_GIT})
     stems = {etld1(h).split(".")[0] for h in work_git_hosts}
     cand = {e.split("@")[1] for e in me if "@" in e and "noreply" not in e} - PUBLIC_MAIL - own_sites
+    if not stems and "@" in git_email:  # no company git host: the global git identity is personal (e.g. me@mydomain.dev)
+        cand.discard(git_email.split("@")[1])
     work_email_domains = sorted(d for d in cand if not stems or d.split(".")[0] in stems)
     # intranet web domains come from git hosts only: a company's email domain is often its public site
     work_web_domains = sorted({etld1(h) for h in work_git_hosts})
