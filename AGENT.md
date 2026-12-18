@@ -120,7 +120,7 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 - 有问题就改 `web/app.js` 里对应卡片的模板或 `web/style.css`，再重跑。
 - 分享图的模板在 `web/app.js` 的 `SHARE` 里，单独预览：`web/index.html?v=public&share=<id>`。
 - 「分享到 X」按钮：手机上通过系统分享面板一次带 4 张图；电脑上打开 X 发推框，同时下载 4 张图（X 的网页接口不能带图）。
-- 要部署到网站时，在 `config.json` 里加 `"site_url": "https://example.com/wrapped/2026/"`，og:image 才会是绝对地址（X 的预览卡必须用绝对地址）。部署时把 `out/dist/og.png` 和网页放在同一目录。其他可选站点项（`favicon`、`back_link`、`compare_url`、`credit`）见 README。
+- 要部署到网站时，在 `config.json` 里加 `"site_url": "https://example.com/wrapped/2026/"`，og:image 才会是绝对地址（X 的预览卡必须用绝对地址）。部署时把 `out/dist/og.png` 和网页放在同一目录。其他可选站点项（`favicon`、`back_link`）见 README。
 - 大数字放不下时，页面会自动缩小字号，不用手动调。
 
 ### 7. 交付
@@ -132,11 +132,11 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 **部署是对外发布，先问用户，得到同意再做。对内版绝不部署。**
 
 1. 问用户网址；没有自己网站的，推荐 GitHub Pages。把网址写进 `config.json` 的 `site_url`，重跑 `python3 etl/bundle.py public`。
-2. 准备一个目录，放三个文件：`out/dist/wrapped-<year>-public.html` 改名为 `index.html`，以及 `out/dist/og.png` 和 `out/dist/metrics.public.json`。
+2. 准备一个目录，放两个文件：`out/dist/wrapped-<year>-public.html` 改名为 `index.html`，以及 `out/dist/og.png`。
 3. 选一种方式发布：
-   - **GitHub Pages**：新建一个公开仓库（比如 `<user>/wrapped-<year>`），把这三个文件推上去，然后运行 `gh api -X POST repos/<user>/<repo>/pages -f "source[branch]=main" -f "source[path]=/"`。网址是 `https://<user>.github.io/<repo>/`。
+   - **GitHub Pages**：新建一个公开仓库（比如 `<user>/wrapped-<year>`），把这两个文件推上去，然后运行 `gh api -X POST repos/<user>/<repo>/pages -f "source[branch]=main" -f "source[path]=/"`。网址是 `https://<user>.github.io/<repo>/`。
    - **Cloudflare Pages**：`npx wrangler pages deploy <目录> --project-name wrapped-<year>`。
-   - **已有静态站**：把这三个文件放进对应目录即可。
+   - **已有静态站**：把这两个文件放进对应目录即可。
 4. 部署完用 `curl -sI <网址>` 和 `curl -sI <网址>og.png` 确认都是 200，再把网址告诉用户。
 
 ## 卡片一览
@@ -147,7 +147,6 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 | numbers | 六格总账 | 所有源 |
 | ai | token 总量、prompt 数、口头禅、最长会话 | Claude Code / Pi / Codex |
 | attitude | 谢谢 vs 发火、请、夸奖、最长 prompt | prompt 文本（只做计数） |
-| review | 年度绩效考评表：五项评级按固定规则从统计算出，红章按谢谢/发火比例 | prompt + git（+ WakaTime） |
 | lines | AI 写了多少新增代码 | WakaTime |
 | models | 模型换代、各模型 token | Claude stats / Pi |
 | tools | 今年新装的 AI coding 工具 | 本机目录 |

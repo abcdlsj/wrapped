@@ -447,7 +447,6 @@ M["monthly"] = [{"month": m, "commits": sum(1 for t in gts if dt(t).month == m),
 # ------------------------------------------------------------------ which cards have data
 has = {
     "cover": True, "numbers": True, "ai": bool(all_prompts or M["ai"]["tokens_total"]), "attitude": len(all_prompts) >= 50,
-    "review": len(all_prompts) >= 50 and bool(git),
     "lines": bool(M.get("waka", {}).get("ai_additions")), "models": len(M["ai"]["models"]) >= 2, "tools": len(M["tools"]["new"]) >= 2,
     "sumi": "sumi" in M, "code": bool(git), "night": M.get("git", {}).get("late_commits", 0) >= 10, "projects": bool(git),
     "graveyard": "graveyard" in M, "marathon": "marathon" in M, "holidays": "holidays" in M, "months": True,

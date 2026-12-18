@@ -6,7 +6,7 @@
 
 AI coding agents · git · GitHub · browser · Steam · shell · WakaTime · Sumi
 
-[Live demo](https://songjian.li/wrapped/2026/) · [Compare with someone](https://songjian.li/wrapped/compare/) · [中文](README.zh-CN.md)
+[Live demo](https://songjian.li/wrapped/2026/) · [中文](README.zh-CN.md)
 
 <img src="docs/hero.jpg" alt="Four share images: the year in numbers, tokens, late-night commits, persona" width="100%">
 
@@ -28,32 +28,27 @@ The agent reads [`AGENT.md`](AGENT.md) and does the rest: finds your data, extra
 
 ## What you get
 
-- **20 cards** at 1080×1920. Phone wallpaper-sized, made for Instagram stories, Xiaohongshu, WeChat moments.
+- **19 cards** at 1080×1920. Phone wallpaper-sized, made for Instagram stories, Xiaohongshu, WeChat moments.
 - **A single HTML file** that works offline. One card per screen on phones (swipe), arrow keys on desktop.
 - **4 share images** at 1080×1350 and a "Share to X" button. On phones it hands all 4 images to the X app through the system share sheet. On desktop it opens the composer and downloads the images for you to drag in.
 - **A long poster** with every card in two columns.
 - **Two versions.** The internal one has everything and is for you. The public one is redacted and safe to post.
 
-<img src="docs/cards.jpg" alt="Some of the cards: cover, attitude, performance review, AI-written lines, repo graveyard, longest day, twelve months, the end" width="100%">
+<img src="docs/cards.jpg" alt="Some of the cards: cover, attitude, models, commits, repo graveyard, longest day, twelve months, browser" width="100%">
 
 Some of the cards:
 
 | Card | What's on it |
 |---|---|
-| You and AI | Tokens burned, prompts sent, your most-typed word, tokens converted into copies of Wikipedia |
+| You and AI | Tokens burned, prompts sent, your most-typed word, your longest session |
 | Attitude | Thanks vs "that's wrong", please, praise, your longest prompt |
-| Performance review | A deadpan HR form from your AI coworkers, graded on your stats, with a red stamp |
 | Who writes the code | Share of new lines written by AI (WakaTime), and how much you only deleted |
 | Night owl | Commits between midnight and 5 am, your latest one |
-| Graveyard | Repos you created this year and how long each one lived, on tombstones |
+| Graveyard | Repos you created this year and how long each one lived |
 | Longest day | The day you didn't log off |
 | Holidays | Public holidays you spent online (China 2025–2027 built in) |
 
 Cards for missing data sources are hidden. The full list is in [`AGENT.md`](AGENT.md).
-
-## Compare
-
-Drop two public `metrics.public.json` files (or two public HTML reports) into [the compare page](https://songjian.li/wrapped/compare/) to get a 1v1: who leaned on AI harder, who stayed up later, who abandoned more repos. Everything runs in your browser. Nothing is uploaded.
 
 ## Privacy
 
@@ -87,7 +82,6 @@ Skip the copy steps and the cards use built-in defaults.
 | `out/dist/wrapped-<year>-internal.html` | Internal version. Keep it to yourself |
 | `out/png/<v>-<card>.png`, `out/png/<v>-poster.png` | Card images and the long poster |
 | `out/png/share-*.png`, `out/dist/og.png` | Share images and the link preview |
-| `out/dist/metrics.public.json` | Redacted stats, for the compare page |
 
 ## Put it on your site
 
@@ -96,12 +90,10 @@ The public page is one self-contained file. Rename it to `index.html` and upload
 ```json
 "site_url": "https://example.com/wrapped/2026/",
 "favicon": "/favicon.svg",
-"back_link": {"label": "← example.com", "href": "/"},
-"compare_url": "https://songjian.li/wrapped/compare/",
-"credit": true
+"back_link": {"label": "← example.com", "href": "/"}
 ```
 
-`site_url` makes the link preview work on X and adds a canonical link. `credit: false` removes the repo link from the share text and the "make your own" button.
+`site_url` makes the link preview work on X and adds a canonical link.
 
 ## Layout
 

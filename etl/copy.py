@@ -26,7 +26,6 @@ KEYS = {
     "numbers": {"numbers_title": "“一年的数字”主标题，≤14 字", "numbers_punch": "底部吐槽，≤30 字"},
     "ai": {"ai_lead": "引出 token 总量的一句，≤16 字，后面紧跟一个巨大数字", "ai_punch": "≤34 字"},
     "attitude": {"attitude_title": "“你对 AI 的态度”主标题，≤14 字", "attitude_punch": "≤34 字，拿谢谢/发火次数对比做梗"},
-    "review": {"review_comment": "AI 同事写给他的一句考评评语，≤30 字，冷静、像 HR 写的，别夸他"},
     "lines": {"lines_title": "“AI 写了多少新增代码”主标题，≤16 字", "lines_punch": "≤34 字"},
     "models": {"models_title": "模型卡主标题，≤14 字", "models_punch": "≤34 字"},
     "tools": {"tools_title": "AI 工具收集卡主标题，≤14 字", "tools_punch": "≤34 字"},

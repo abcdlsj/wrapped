@@ -6,7 +6,7 @@
 
 AI coding 工具 · git · GitHub · 浏览器 · Steam · shell · WakaTime · Sumi
 
-[看线上 demo](https://songjian.li/wrapped/2026/) · [找人 PK](https://songjian.li/wrapped/compare/) · [English](README.md)
+[看线上 demo](https://songjian.li/wrapped/2026/) · [English](README.md)
 
 <img src="docs/hero.jpg" alt="4 张分享图：总账、token、夜猫子、年度人设" width="100%">
 
@@ -14,13 +14,13 @@ AI coding 工具 · git · GitHub · 浏览器 · Steam · shell · WakaTime · 
 
 ## 你会得到什么
 
-- **20 张竖版卡片**（1080×1920）：从「一年烧了多少 token」到「对 AI 说了几次谢谢」，适合发小红书或朋友圈。
+- **19 张竖版卡片**（1080×1920）：从「一年烧了多少 token」到「对 AI 说了几次谢谢」，适合发小红书或朋友圈。
 - **一个单文件网页**：手机上一屏一张卡，上下滑动翻页；电脑上可以用键盘翻页。不依赖任何外部资源，丢到哪里都能打开。
 - **4 张分享图**（1080×1350）和一个「分享到 X」按钮：手机上通过系统分享面板一次带上 4 张图，电脑上打开发推框并下载图片。
 - **一张长图**：所有卡片排成两列。
 - **两个版本**：对内版保留完整数据，只给你自己看；分享版自动脱敏，可以直接发出去。
 
-<img src="docs/cards.jpg" alt="部分卡片：封面、态度、绩效考评表、AI 写的代码、开坑王、最拼的一天、十二个月、结尾" width="100%">
+<img src="docs/cards.jpg" alt="部分卡片：封面、态度、模型、commit、开坑王、最拼的一天、十二个月、浏览器" width="100%">
 
 ## 最快的用法：交给 agent
 
@@ -56,11 +56,6 @@ python3 etl/copy.py apply internal    # 校验文案里的数字；分享版把 
 | `out/png/<v>-<card>.png` | 每张卡一张图 |
 | `out/png/<v>-poster.png` | 长图 |
 | `out/png/share-*.png`、`out/dist/og.png` | 分享图和链接预览图 |
-| `out/dist/metrics.public.json` | 脱敏后的统计，给 PK 页用 |
-
-## 找人 PK
-
-把两份分享版的 `metrics.public.json`（或者两个分享版网页）拖进 [PK 页](https://songjian.li/wrapped/compare/)，就能 1v1：谁更依赖 AI、谁熬夜更狠、谁开的坑更多。全部在浏览器里算，不上传。
 
 ## 部署到自己的网站
 
@@ -71,12 +66,10 @@ python3 etl/copy.py apply internal    # 校验文案里的数字；分享版把 
 ```json
 "site_url": "https://example.com/wrapped/2026/",
 "favicon": "/favicon.svg",
-"back_link": {"label": "← example.com", "href": "/"},
-"compare_url": "https://songjian.li/wrapped/compare/",
-"credit": true
+"back_link": {"label": "← example.com", "href": "/"}
 ```
 
-`site_url` 让链接在 X 上显示大图预览，并加上 canonical。`credit: false` 会去掉分享文案里的仓库链接和结尾卡的「我也想要一份」按钮。
+`site_url` 让链接在 X 上显示大图预览，并加上 canonical。
 
 ## 卡片
 
@@ -86,7 +79,6 @@ python3 etl/copy.py apply internal    # 校验文案里的数字；分享版把 
 | 一年的数字 | 六格总账 | 所有数据源 |
 | 你和 AI | token 总量、prompt 数、口头禅 | Claude Code / Pi / Codex |
 | 态度 | 谢谢 vs 发火、夸奖 | prompt 文本（只计数） |
-| 年度绩效考评表 | AI 同事给你打分，盖章定性 | prompt + git |
 | 代码是谁写的 | AI 写了多少新增代码 | WakaTime |
 | 模型轮换 | 各模型 token | Claude Code / Pi |
 | AI 工具集邮册 | 今年新装的 AI coding 工具 | 本机目录 |
@@ -94,7 +86,7 @@ python3 etl/copy.py apply internal    # 校验文案里的数字；分享版把 
 | commit 节奏 | 星期 × 小时热力图、连续提交 | git |
 | 夜猫子 | 凌晨 commit、最晚一次 | git |
 | 年度项目 | Top 5 | git + prompt + WakaTime |
-| 开坑王 | 新建仓库和它们的寿命，画成墓碑 | GitHub + git |
+| 开坑王 | 新建仓库和它们的寿命 | GitHub + git |
 | 最拼的一天 | 一天写了多久 | WakaTime（没有就用 git） |
 | 放假？ | 法定假日还在线（内置中国 2025–2027） | git + prompt |
 | 十二个月 | 每月一句话回放 | 所有数据源 |
