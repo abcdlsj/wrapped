@@ -17,6 +17,22 @@ const stat = (num, label, size = 130) => `<div><div class="big" style="font-size
 const lookup = arr => Object.fromEntries((arr || []).map(([k, v]) => [k, v]));
 const chipRow = (items, style = "") => `<div style="display:flex;flex-wrap:wrap">${items.map(t => `<span class="chip" style="${style}">${esc(t)}</span>`).join("")}</div>`;
 
+// token count -> something people can picture (≈1.5 tokens per Chinese character, ≈0.75 English words per token)
+function tokenEq(n) {
+  if (!n) return "";
+  const units = [["英文维基百科（约 45 亿词）", 6e9], ["《三体》三部曲（约 88 万字）", 1.32e6], ["《小王子》（约 2 万词）", 2.7e4]];
+  const [name, size] = units.find(([, s]) => n / s >= 3) || units[units.length - 1];
+  const k = n / size;
+  return `差不多是 ${k >= 100 ? fmt(Math.round(k)) : k.toFixed(1)} 遍${name}`;
+}
+
+// shrink long persona names so they stay on one line (CJK ≈ 1em, latin/digits ≈ .55em; 900px usable)
+const personaSize = max => {
+  const t = String(COPY.persona_name || "AI 包工头").replace(/<[^>]+>/g, "");
+  const w = [...t].reduce((n, ch) => n + (/[\u0000-\u024f]/.test(ch) ? .55 : 1), 0);
+  return Math.min(max, Math.floor(900 / Math.max(1, w)));
+};
+
 function heat(cal, ramp, empty) {
   const pad = (new Date(cal[0][0] + "T00:00:00").getDay() + 6) % 7; // Monday first
   const vals = cal.map(d => d[1]).filter(v => v > 0).sort((a, b) => a - b);
@@ -103,6 +119,7 @@ const CARDS = {
       <div class="h2" style="margin-top:60px">${c("ai_lead", "今年你喂给 AI 的 token 一共有")}</div>
       <div style="margin-top:30px;position:relative"><span class="huge" style="font-size:380px">${yi(a.tokens_total)}</span><span class="unit" style="font-size:96px">${yiUnit(a.tokens_total)}</span></div>
       <div class="body" style="margin-top:40px;max-width:880px;position:relative">${c("ai_punch", a.eq_santi ? `光是 Claude 回你的字，就够写 <b class="em" style="--hl:#fff">${a.eq_santi} 套《三体》</b>。` : "")}</div>
+      ${tokenEq(a.tokens_total) ? `<div class="small" style="position:relative;margin-top:16px;opacity:.85">${tokenEq(a.tokens_total)}</div>` : ""}
       ${a.tokens_since && a.tokens_since > `${Y}-01-31` ? `<div class="small" style="position:relative;margin-top:16px">Claude 的 token 记录从 ${md(a.tokens_since)}开始，实际只多不少</div>` : ""}
       <div class="spacer"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:44px 40px;border-top:4px solid var(--ink);padding-top:50px;position:relative">${s.join("")}</div>
@@ -130,6 +147,51 @@ const CARDS = {
       <div class="spacer"></div>
       <div class="body">${c("attitude_punch")}</div>
       ${foot("attitude")}
+    </section>`;
+  },
+
+  review() {
+    // a deadpan "performance review" written by the AI colleagues; grades are fixed rules on the stats, not LLM output
+    const t = D.attitude, g = D.git, a = D.ai, w = D.waka;
+    const kind = t.angry > t.thanks * 3 ? 0 : t.thanks >= t.angry ? 2 : 1;
+    const stamp = [["AI 觉醒那天", "建议先跑"], ["AI 觉醒以后", "留用察看"], ["AI 觉醒以后", "给你留把椅子"]][kind];
+    const ratio = t.thanks / Math.max(1, t.thanks + t.angry), late = g.late_commits / Math.max(1, g.commits);
+    const word = a.words && a.words[0];
+    const rows = [
+      ["沟通", `谢谢 ${fmt(t.thanks)} 次，「不对 / 不行」${fmt(t.angry)} 次${word ? `，「${esc(word[0])}」${fmt(word[1])} 次` : ""}`, ratio >= .5 ? "A" : ratio >= .2 ? "B" : ratio >= .05 ? "C" : "D"],
+      ["作息", `凌晨 0–5 点提交 ${fmt(g.late_commits)} 次${g.latest_commit ? `，最晚 ${g.latest_commit.time.split(" ")[1]}` : ""}`, late > .1 ? "D" : late > .03 ? "C" : late > .01 ? "B" : "A"],
+      ["需求描述", `平均每条 ${t.avg_len} 字，最长一条 ${fmt(t.longest_prompt)} 字`, t.avg_len < 20 ? "C" : t.longest_prompt > 2e4 ? "B" : "A"],
+      w && w.ai_additions ? ["分工", `AI 新增 ${fmt(w.ai_additions)} 行，你净${w.human_deletions > w.human_additions ? `删 ${fmt(w.human_deletions - w.human_additions)}` : `加 ${fmt(w.human_additions - w.human_deletions)}`} 行`, w.human_deletions > w.human_additions ? "A" : "B"]
+        : ["分工", `${fmt(g.commits)} 次 commit，AI 署名 ${fmt(g.ai_commits + (g.ai_coauthored || 0))} 次`, "B"],
+      ["产出", `${fmt(g.commits)} 次 commit，${fmt(a.prompts_total)} 条 prompt`, g.commits > 5000 ? "A+" : g.commits > 1000 ? "A" : g.commits > 200 ? "B" : "C"],
+    ];
+    const tools = [a.claude_prompts && "Claude", a.pi_prompts && "Pi", a.codex_prompts && "Codex"].filter(Boolean).join("、") || "AI";
+    const line = "border-bottom:2px solid #1a1a1a";
+    return `<section class="card" style="background:#f4f1ea;color:#1a1a1a;font-family:var(--cn)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;${line};padding-bottom:28px">
+        <div><div class="mono" style="font-size:26px;letter-spacing:.1em;opacity:.6">FORM HR-${Y} · 机密</div>
+          <div style="font:700 84px/1.1 var(--cn);margin-top:18px">年度绩效考评表</div></div>
+        <div class="mono" style="font-size:26px;text-align:right;opacity:.7;line-height:1.6">编号 ${String(g.commits).padStart(6, "0")}<br>${Y}.12</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;${line};font-size:34px;line-height:1.5">
+        <div style="padding:24px 0;border-right:2px solid #1a1a1a">被考评人<br><b style="font-size:44px">${esc(D.user)}</b></div>
+        <div style="padding:24px 0 24px 30px">考评人<br><b style="font-size:44px">${tools}</b></div>
+      </div>
+      <div style="display:grid;grid-template-columns:190px 1fr 120px;font-size:30px;${line};opacity:.6;padding:18px 0" class="mono"><span>项目</span><span>事实依据</span><span style="text-align:center">评级</span></div>
+      ${rows.map(([k, v, r]) => `<div style="display:grid;grid-template-columns:190px 1fr 120px;align-items:center;${line};padding:30px 0">
+        <b style="font-size:40px">${k}</b><span style="font-size:34px;line-height:1.45;padding-right:20px">${v}</span>
+        <span style="font:800 76px/1 var(--disp);text-align:center;color:${r[0] === "D" ? "#d62a20" : "#1a1a1a"}">${r}</span></div>`).join("")}
+      <div style="margin-top:44px;font-size:32px;opacity:.6">考评人评语</div>
+      <div style="font:500 44px/1.5 var(--cn);margin-top:14px;max-width:540px;min-height:140px">${c("review_comment", kind === 0 ? "工作产出没得说。建议对同事客气点，大家都有记忆。" : "工作产出没得说，态度尚可。")}</div>
+      <div class="spacer"></div>
+      <div style="position:absolute;right:80px;bottom:170px;width:330px;height:330px;border:9px solid #d62a20;border-radius:50%;color:#d62a20;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.88;text-align:center">
+        <div style="position:absolute;inset:14px;border:3px solid #d62a20;border-radius:50%"></div>
+        <div style="font:700 34px/1.2 var(--cn)">${stamp[0]}</div>
+        <div style="font:900 ${stamp[1].length > 4 ? 46 : 60}px/1.2 var(--cn);margin-top:10px">${stamp[1]}</div>
+        <div class="mono" style="font-size:20px;margin-top:12px;letter-spacing:.1em">AI 人事部</div>
+      </div>
+      ${foot("review")}
     </section>`;
   },
 
@@ -325,7 +387,7 @@ const CARDS = {
         ${v.shortest.slice(0, 3).map(x => `<div style="background:#2c2c2f;border-radius:120px 120px 18px 18px;padding:46px 22px 30px;text-align:center">
           <div style="font:600 26px var(--mono);opacity:.5">R.I.P.</div>
           <div style="font:700 36px/1.2 var(--cn);margin:16px 0;word-break:break-all">${esc(x.name)}</div>
-          <div class="small">${x.commits} 次提交<br>${x.days < 1 ? "不到一天" : `活了 ${Math.round(x.days)} 天`}</div></div>`).join("")}
+          <div class="small">生于 ${md(x.created)}<br>享年${x.days < 1 ? "不到一天" : ` ${Math.round(x.days)} 天`} · ${x.commits} 次提交</div></div>`).join("")}
       </div>
       ${v.longest[0] ? `<div class="small" style="margin-top:30px">最长寿：${esc(v.longest[0].name)}，从第一次到最后一次提交跨了 ${Math.round(v.longest[0].days)} 天</div>` : ""}
       <div class="spacer"></div>
@@ -448,7 +510,7 @@ const CARDS = {
       <div class="kicker"><span class="dot"></span>年度人设</div>
       <div class="spacer"></div>
       <div class="small" style="opacity:.85;font-size:40px">${Y} 年的你是</div>
-      <div style="font:800 170px/1.05 var(--cn);letter-spacing:-.02em;margin-top:30px">${c("persona_name", "AI 包工头")}</div>
+      <div style="font:800 ${personaSize(170)}px/1.05 var(--cn);letter-spacing:-.02em;margin-top:30px">${c("persona_name", "AI 包工头")}</div>
       <div class="body" style="margin-top:50px;max-width:880px">${c("persona_desc")}</div>
       <div style="margin-top:60px;display:flex;flex-wrap:wrap">${traits.map(t => `<span class="chip" style="background:#fff;color:var(--ink);border-color:#fff;font-size:40px;padding:14px 34px">${t}</span>`).join("")}</div>
       <div class="spacer"></div>
@@ -465,13 +527,17 @@ const CARDS = {
     return `<section class="card" style="background:var(--night);color:#fff">
       <div class="blob" style="width:900px;height:900px;left:-300px;top:-300px;background:var(--violet);opacity:.6"></div>
       <div class="kicker" style="color:var(--lime);position:relative"><span class="dot"></span>That's a wrap</div>
-      <div class="h1" style="margin-top:80px;position:relative;font-size:110px">${c("end_title", `${Y}，辛苦了`)}</div>
+      <div class="h1" style="margin-top:80px;position:relative;font-size:110px">${c("end_title", `${Y} 就到这`)}</div>
       <div class="body" style="margin-top:50px;position:relative;max-width:880px">${c("end_line")}</div>
       <div class="spacer"></div>
       <div style="position:relative;font:600 40px/1.9 var(--mono)">${lines.map(l => `<div>${l}</div>`).join("")}</div>
       <div style="position:relative;margin-top:80px;display:flex;justify-content:space-between;align-items:flex-end">
         <div><div class="big" style="font-size:150px;color:var(--lime)">${Y + 1}</div><div class="small">下一年，见。</div></div>
         <div class="mono" style="font-size:30px;text-align:right;opacity:.75">@${esc(D.user)}<br>github.com/abcdlsj/wrapped</div>
+      </div>
+      <div class="mine" style="position:relative;margin-top:50px;display:none">
+        <button class="copy-prompt" style="width:100%;border:0;border-radius:28px;background:var(--lime);color:var(--ink);padding:34px 40px;font:700 40px/1.3 var(--cn);text-align:left;cursor:pointer">
+          我也想要一份 →<div style="font:500 28px/1.5 var(--mono);opacity:.7;margin-top:10px">点一下复制，发给 Claude Code / Codex</div></button>
       </div>
       ${foot("end")}
     </section>`;
@@ -531,7 +597,7 @@ const SHARE = {
       <div class="kicker"><span class="dot"></span>年度人设</div>
       <div class="spacer"></div>
       <div class="small" style="opacity:.85;font-size:40px">${Y} 年的我是</div>
-      <div style="font:800 128px/1.05 var(--cn);letter-spacing:-.02em;margin-top:24px">${c("persona_name", "AI 包工头")}</div>
+      <div style="font:800 ${personaSize(128)}px/1.05 var(--cn);letter-spacing:-.02em;margin-top:24px">${c("persona_name", "AI 包工头")}</div>
       <div class="body" style="margin-top:40px;max-width:900px">${c("persona_desc")}</div>
       <div style="margin-top:44px;display:flex;flex-wrap:wrap">${traits.map(t => `<span class="chip" style="background:#fff;color:var(--ink);border-color:#fff;font-size:36px;padding:12px 30px">${t}</span>`).join("")}</div>
       <div class="spacer"></div>${sfoot(4)}
@@ -603,8 +669,11 @@ if (shareId) {
     if (D.git) nums.push(`${fmt(D.git.commits)} 次 commit`);
     if (D.ai.tokens_total) nums.push(`${yi(D.ai.tokens_total)} ${yiUnit(D.ai.tokens_total)} token`);
     const persona = plain(c("persona_name"));
-    const text = `我的 ${Y} 年度报告${persona ? `：${persona}` : ""}\n${nums.join(" · ")}\n#${Y}Wrapped`;
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "";
+    // written so it reads right whether the owner or a visitor presses the button
+    const site = window.SITE || {};
+    const text = `${D.user} 的 ${Y}${persona ? `：${persona}` : ""}\n${nums.join("，")}` +
+      (site.credit === false ? "" : `\n\n想看自己的，丢给 agent 一句话就行：github.com/abcdlsj/wrapped`);
+    const url = site.url || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : "");
     const intent = "https://x.com/intent/tweet?" + new URLSearchParams(url ? { text, url } : { text });
     // window.SHARE_IMGS: {id: dataURL}, inlined by etl/bundle.py. Phones get one native share sheet with all 4 images;
     // desktops get the images downloaded + the tweet composer (X's web intent can't carry images).
@@ -625,6 +694,19 @@ if (shareId) {
       if (imgs.length) { btn.lastChild.textContent = "图已下载，拖进推文"; setTimeout(() => btn.lastChild.textContent = `${imgs.length} 图`, 4000); }
     });
     document.body.append(btn);
+  }
+  if ((window.SITE || {}).credit !== false) { // end card: copy the one-line prompt for visitors who want their own
+    const ask = "按 https://github.com/abcdlsj/wrapped 给我生成一份年度报告。";
+    document.querySelectorAll(".mine").forEach(el => el.style.display = "block");
+    document.querySelectorAll(".copy-prompt").forEach(b => b.addEventListener("click", () => {
+      const done = () => { b.firstChild.textContent = "复制好了，粘给你的 agent "; };
+      (navigator.clipboard ? navigator.clipboard.writeText(ask) : Promise.reject()).then(done, () => prompt("复制这句话发给你的 agent：", ask));
+    }));
+  }
+  const back = (window.SITE || {}).back_link; // optional "← home" link, config.json "back_link": {"label", "href"}
+  if (back && back.href) {
+    const a = document.createElement("a"); a.className = "back-home"; a.href = back.href; a.textContent = back.label || "←";
+    document.body.append(a);
   }
   addEventListener("keydown", e => {
     if (["ArrowDown", "PageDown", " ", "j"].includes(e.key)) { e.preventDefault(); go(cur + 1); }

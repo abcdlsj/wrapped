@@ -95,6 +95,9 @@ body.view .deck { display: block; padding: 0; }
 .tweet { border: 0; cursor: pointer; }
 .tweet svg { width: 15px; height: 15px; }
 .tweet small { font: 500 12px/1 var(--mono); opacity: .55; }
+.back-home { position: fixed; left: 28px; top: 24px; z-index: 6; font: 500 13px/1 var(--mono); color: rgba(255,255,255,.52); text-decoration: none; letter-spacing: .02em; transition: color .2s; }
+.back-home:hover { color: rgba(255,255,255,.94); }
+@media (max-width: 640px) { .back-home { left: 12px; top: calc(12px + env(safe-area-inset-top)); padding: 7px 11px; border-radius: 999px; background: rgba(11,10,20,.68); backdrop-filter: blur(8px); } }
 .card.sq { height: 1350px; padding: 96px 80px 76px; }
 .card.og { width: 1200px; height: 630px; padding: 56px 64px 60px; }
 .tweet:hover { background: #c6f432; }
