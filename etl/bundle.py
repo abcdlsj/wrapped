@@ -5,10 +5,31 @@ v = sys.argv[1]
 rd = lambda p: open(os.path.join(R, p)).read() if os.path.exists(os.path.join(R, p)) else ""
 M = json.load(open(os.path.join(R, "out", f"metrics.{v}.json")))
 safe = lambda s: s.replace("</script", "<\\/script")
+# public build: inline the share images (out/png/share-*.png) so the share button works from the single file;
+# copy the link-preview image next to the html. config.json "site_url" (optional) makes og:image absolute, which X needs.
+share, meta = {}, ""
+if v == "public":
+    import base64, shutil
+    ids = [i for i in ("numbers", "ai", "night", "persona") if i in M["cards"]]
+    for i in ids:
+        f = os.path.join(R, "out", "png", f"share-{i}.png")
+        if os.path.exists(f): share[i] = "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode()
+    og = os.path.join(R, "out", "png", "share-og.png")
+    cfg = json.load(open(os.path.join(R, "config.json"))) if os.path.exists(os.path.join(R, "config.json")) else {}
+    site = cfg.get("site_url", "").rstrip("/")
+    if os.path.exists(og):
+        os.makedirs(os.path.join(R, "out", "dist"), exist_ok=True)
+        shutil.copy(og, os.path.join(R, "out", "dist", "og.png"))
+        img = f"{site}/og.png" if site else "og.png"
+        t = f"{M['user']} · {M['year']} Wrapped"
+        meta = (f'<meta property="og:title" content="{t}"><meta property="og:type" content="website">'
+                f'<meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">'
+                f'<meta name="twitter:title" content="{t}"><meta name="twitter:image" content="{img}">'
+                + (f'<meta property="og:url" content="{site}/">' if site else ""))
 html = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0a14">
-<title>{M['user']} · {M['year']} Wrapped</title><style>{rd("web/style.css")}</style></head><body><main class="deck"></main>
-<script>{safe(rd(f"out/data.{v}.js"))}</script><script>{safe(rd(f"out/copy.{v}.js"))}</script><script>{safe(rd("web/app.js"))}</script></body></html>"""
+<title>{M['user']} · {M['year']} Wrapped</title>{meta}<style>{rd("web/style.css")}</style></head><body><main class="deck"></main>
+<script>{safe(rd(f"out/data.{v}.js"))}</script><script>{safe(rd(f"out/copy.{v}.js"))}</script><script>window.SHARE_IMGS={json.dumps(share)}</script><script>{safe(rd("web/app.js"))}</script></body></html>"""
 os.makedirs(os.path.join(R, "out", "dist"), exist_ok=True)
 p = os.path.join(R, "out", "dist", f"wrapped-{M['year']}-{v}.html")
 open(p, "w").write(html)

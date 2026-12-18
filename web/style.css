@@ -90,6 +90,15 @@ body.view .deck { display: block; padding: 0; }
 .hud button.on { background: #c6f432; height: 26px; border-radius: 6px; }
 .keys { position: fixed; left: 28px; bottom: 24px; font: 500 13px/1.6 var(--mono); color: rgba(255,255,255,.45); z-index: 5; }
 .keys b { color: rgba(255,255,255,.8); font-weight: 600; }
+.tweet { position: fixed; right: 28px; bottom: 24px; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  border-radius: 999px; background: #fff; color: #0d0d0d; font: 600 14px/1 var(--cn); text-decoration: none; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.tweet { border: 0; cursor: pointer; }
+.tweet svg { width: 15px; height: 15px; }
+.tweet small { font: 500 12px/1 var(--mono); opacity: .55; }
+.card.sq { height: 1350px; padding: 96px 80px 76px; }
+.card.og { width: 1200px; height: 630px; padding: 56px 64px 60px; }
+.tweet:hover { background: #c6f432; }
+@media (max-width: 640px) { .tweet { bottom: auto; top: calc(12px + env(safe-area-inset-top)); right: 12px; padding: 7px 12px; font-size: 12px; } }
 @media (max-width: 900px) { .hud { right: 8px; gap: 6px; } .hud button { width: 6px; height: 6px; } .hud button.on { height: 16px; } .keys { display: none; } }
 
 /* poster (long image): 2 columns of half-size cards */

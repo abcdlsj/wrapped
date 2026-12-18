@@ -27,6 +27,10 @@ mkdir -p out/png
 for v in internal public; do
   for id in $CARDS; do shot 1080,1920 "$PWD/out/png/$v-$id.png" "file://$PWD/web/index.html?v=$v&card=$id"; done
   [ $# -eq 0 ] && shot 1080,$H "$PWD/out/png/$v-poster.png" "file://$PWD/web/index.html?v=$v&poster=1"
+  if [ $v = public ] && [ $# -eq 0 ]; then  # square-ish share images for X/Weibo grids + link-preview image
+    for id in numbers ai night persona; do shot 1080,1350 "$PWD/out/png/share-$id.png" "file://$PWD/web/index.html?v=$v&share=$id"; done
+    shot 1200,630 "$PWD/out/png/share-og.png" "file://$PWD/web/index.html?v=$v&share=og"
+  fi
   python3 etl/bundle.py $v
 done
 echo "done: out/png/*.png  out/dist/*.html"

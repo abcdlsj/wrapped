@@ -12,6 +12,7 @@
    - 一个单文件网页 `out/dist/wrapped-<year>-<v>.html`，手机和 PC 都能打开，不联网
    - 每张卡一张 PNG：`out/png/<v>-<card>.png`，尺寸 1080×1920
    - 一张长图：`out/png/<v>-poster.png`
+   - 分享版另有 4 张 1080×1350 分享图 `out/png/share-*.png`（适合 X / 微博四宫格）和链接预览图 `out/dist/og.png`（1200×630）。分享图会内嵌进分享版网页，网页右下角的「分享到 X」按钮会用到它们
 3. 给用户一段简短总结，说清四件事：
    - 文件在哪
    - 报告里最有意思的 3–5 个数字
@@ -116,6 +117,9 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 - 输出 `out/png/*.png` 和 `out/dist/*.html`。只想重画某几张卡：`./build.sh ai night`。
 - **一定要看图**：打开或读取几张 PNG，检查有没有文字溢出、重叠或空卡。
 - 有问题就改 `web/app.js` 里对应卡片的模板或 `web/style.css`，再重跑。
+- 分享图的模板在 `web/app.js` 的 `SHARE` 里，单独预览：`web/index.html?v=public&share=<id>`。
+- 「分享到 X」按钮：手机上通过系统分享面板一次带 4 张图；电脑上打开 X 发推框，同时下载 4 张图（X 的网页接口不能带图）。
+- 要部署到网站时，在 `config.json` 里加 `"site_url": "https://example.com/wrapped/2026/"`，og:image 才会是绝对地址（X 的预览卡必须用绝对地址）。部署时把 `out/dist/og.png` 和网页放在同一目录。
 
 ### 7. 交付
 按「你要交付什么」第 3 条写总结。

@@ -478,12 +478,92 @@ const CARDS = {
   },
 };
 
+// ------------------------------------------------------------------ share images (1080x1350, X / Weibo grid friendly)
+const sfoot = (n, dark = true) => `<div class="foot" style="position:relative;opacity:${dark ? .75 : .7}"><span>${n} / 4</span><span>@${esc(D.user)} · ${Y} Wrapped</span></div>`;
+const SHARE = {
+  numbers() {
+    const o = D.overview, t = [[o.active_days, "天在线", "var(--lime)"]];
+    if (D.git) t.push([fmt(D.git.commits), "次 commit", "var(--pink)"]);
+    if (D.ai.prompts_total) t.push([fmt(D.ai.prompts_total), "条 prompt", "var(--sky)"]);
+    if (D.ai.tokens_total) t.push([yi(D.ai.tokens_total) + `<span class=unit>${yiUnit(D.ai.tokens_total)}</span>`, "token", "var(--orange)"]);
+    return `<section class="card sq" style="background:var(--night);color:#fff">
+      <div class="blob" style="width:620px;height:620px;right:-240px;top:-240px;background:var(--violet)"></div>
+      <div class="kicker" style="color:var(--lime);position:relative"><span class="dot"></span>${esc(D.user)} · Wrapped</div>
+      <div class="huge" style="font-size:210px;color:var(--lime);margin-top:36px;position:relative">${Y}</div>
+      <div class="h2" style="margin-top:28px;position:relative;font-size:52px">${c("cover_title", "年度报告")}</div>
+      <div class="spacer"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">${t.slice(0, 4).map(([n, u, bg]) => `<div style="background:${bg};color:var(--ink);border-radius:32px;padding:30px 36px;height:220px;display:flex;flex-direction:column;justify-content:space-between">
+        <div class="big" style="font-size:120px">${n}</div><div style="font:600 40px/1 var(--cn)">${u}</div></div>`).join("")}</div>
+      <div style="height:56px"></div>${sfoot(1)}
+    </section>`;
+  },
+  ai() {
+    const a = D.ai;
+    return `<section class="card sq" style="background:var(--lime)">
+      <div class="ticker" style="top:600px">TOKENS TOKENS TOKENS TOKENS</div>
+      <div class="ticker" style="top:720px;left:-200px">TOKENS TOKENS TOKENS TOKENS</div>
+      <div class="kicker"><span class="dot"></span>你和 AI</div>
+      <div class="h2" style="margin-top:56px;position:relative">${c("ai_lead", "今年喂给 AI 的 token")}</div>
+      <div style="margin-top:24px;position:relative"><span class="huge" style="font-size:400px">${yi(a.tokens_total)}</span><span class="unit" style="font-size:110px">${yiUnit(a.tokens_total)}</span></div>
+      <div class="spacer"></div>
+      <div class="body" style="position:relative;max-width:900px">${c("ai_punch", `${fmt(a.prompts_total)} 条 prompt`)}</div>
+      <div style="height:56px"></div>${sfoot(2, false)}
+    </section>`;
+  },
+  night() {
+    const g = D.git, lc = g.latest_commit;
+    return `<section class="card sq" style="background:var(--night);color:#fff">
+      <div class="blob" style="width:170px;height:170px;right:110px;top:56px;background:#ffe9a8;box-shadow:0 0 90px 30px rgba(255,233,168,.3)"></div>
+      <div class="blob" style="width:170px;height:170px;right:66px;top:30px;background:var(--night)"></div>
+      <div class="kicker" style="color:var(--sky)"><span class="dot"></span>夜猫子报告</div>
+      <div class="h2" style="margin-top:70px;max-width:650px;font-size:60px">${c("night_lead", "凌晨 0 点到 5 点，<br>你提交了")}</div>
+      <div style="margin-top:10px"><span class="huge" style="color:var(--sky);font-size:300px">${fmt(g.late_commits)}</span><span class="unit" style="font-size:90px">次</span></div>
+      <div class="spacer"></div>
+      ${bars(g.hours, "rgba(255,255,255,.28)", i => i < 5, "var(--sky)", null, 220)}
+      <div class="axis"><span>0 点</span><span>6</span><span>12</span><span>18</span><span>23 点</span></div>
+      <div class="body" style="margin-top:40px;font-size:38px">最晚一次 <b class="mono" style="color:var(--sky)">${lc.time.split(" ")[1]}</b> · ${md(lc.time.split(" ")[0])} · ${esc(lc.repo)}</div>
+      <div style="height:48px"></div>${sfoot(3)}
+    </section>`;
+  },
+  persona() {
+    const traits = COPY.persona_traits || [];
+    return `<section class="card sq" style="background:linear-gradient(160deg,var(--violet) 0%,var(--pink) 70%,var(--orange) 100%);color:#fff">
+      <div class="kicker"><span class="dot"></span>年度人设</div>
+      <div class="spacer"></div>
+      <div class="small" style="opacity:.85;font-size:40px">${Y} 年的我是</div>
+      <div style="font:800 128px/1.05 var(--cn);letter-spacing:-.02em;margin-top:24px">${c("persona_name", "AI 包工头")}</div>
+      <div class="body" style="margin-top:40px;max-width:900px">${c("persona_desc")}</div>
+      <div style="margin-top:44px;display:flex;flex-wrap:wrap">${traits.map(t => `<span class="chip" style="background:#fff;color:var(--ink);border-color:#fff;font-size:36px;padding:12px 30px">${t}</span>`).join("")}</div>
+      <div class="spacer"></div>${sfoot(4)}
+    </section>`;
+  },
+  og() { // 1200x630 link-preview image
+    const o = D.overview, nums = [[o.active_days, "天在线"]];
+    if (D.git) nums.push([fmt(D.git.commits), "次 commit"]);
+    if (D.ai.tokens_total) nums.push([yi(D.ai.tokens_total) + yiUnit(D.ai.tokens_total), "token"]);
+    return `<section class="card og" style="background:var(--night);color:#fff">
+      <div class="blob" style="width:520px;height:520px;right:-160px;top:-200px;background:var(--violet)"></div>
+      <div class="blob" style="width:260px;height:260px;right:-80px;bottom:-150px;background:var(--pink)"></div>
+      <div class="kicker" style="color:var(--lime);position:relative;font-size:28px"><span class="dot"></span>${esc(D.user)} · Wrapped</div>
+      <div style="display:flex;align-items:flex-end;gap:40px;margin-top:30px;position:relative">
+        <div class="huge" style="font-size:230px;color:var(--lime)">${Y}</div>
+        <div style="font:800 64px/1.15 var(--cn);padding-bottom:16px">${c("persona_name", "年度报告")}</div></div>
+      <div class="spacer"></div>
+      <div style="display:flex;gap:64px;position:relative">${nums.map(([n, u]) => `<div><div class="big" style="font-size:84px">${n}</div><div class="small" style="font-size:28px;opacity:.8">${u}</div></div>`).join("")}</div>
+    </section>`;
+  },
+};
+const SHARE_IDS = ["numbers", "ai", "night", "persona"].filter(id => ORDER.includes(id));
+
 // ------------------------------------------------------------------ mount
 const qs = new URLSearchParams(location.search);
-const want = qs.get("card"), poster = qs.get("poster");
+const want = qs.get("card"), poster = qs.get("poster"), shareId = qs.get("share");
 document.title = `${D.user} · ${Y} Wrapped`;
 const deck = $(".deck");
-if (want) {
+if (shareId) {
+  document.body.classList.add("shot");
+  deck.innerHTML = SHARE[shareId]();
+} else if (want) {
   document.body.classList.add("shot");
   deck.innerHTML = CARDS[want]();
 } else if (poster) {
@@ -517,6 +597,35 @@ if (want) {
     hud.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === cur));
   }), { threshold: .6 });
   slots.forEach(s => io.observe(s));
+  if (D.redacted) { // share button: public build only, so the internal page can never be posted by accident
+    const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+    const o = D.overview, nums = [`${o.active_days} 天在线`];
+    if (D.git) nums.push(`${fmt(D.git.commits)} 次 commit`);
+    if (D.ai.tokens_total) nums.push(`${yi(D.ai.tokens_total)} ${yiUnit(D.ai.tokens_total)} token`);
+    const persona = plain(c("persona_name"));
+    const text = `我的 ${Y} 年度报告${persona ? `：${persona}` : ""}\n${nums.join(" · ")}\n#${Y}Wrapped`;
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "";
+    const intent = "https://x.com/intent/tweet?" + new URLSearchParams(url ? { text, url } : { text });
+    // window.SHARE_IMGS: {id: dataURL}, inlined by etl/bundle.py. Phones get one native share sheet with all 4 images;
+    // desktops get the images downloaded + the tweet composer (X's web intent can't carry images).
+    const imgs = Object.entries(window.SHARE_IMGS || {});
+    const touch = matchMedia("(pointer:coarse)").matches;
+    let files = null;
+    if (touch && imgs.length && navigator.canShare)
+      Promise.all(imgs.map(([id, u]) => fetch(u).then(r => r.blob()).then(b => new File([b], `${Y}-wrapped-${id}.png`, { type: "image/png" }))))
+        .then(fs => { if (navigator.canShare({ files: fs })) files = fs; }).catch(() => {});
+    const btn = document.createElement("button"); btn.className = "tweet";
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>分享到 X${imgs.length ? `<small>${imgs.length} 图</small>` : ""}`;
+    btn.addEventListener("click", () => {
+      if (files) return navigator.share({ files, text: url ? `${text}\n${url}` : text }).catch(e => e.name === "AbortError" || open(intent, "_blank"));
+      open(intent, "_blank", "noopener");
+      imgs.forEach(([id, u], i) => setTimeout(() => {
+        const a = document.createElement("a"); a.href = u; a.download = `${Y}-wrapped-${i + 1}-${id}.png`; a.click();
+      }, i * 250));
+      if (imgs.length) { btn.lastChild.textContent = "图已下载，拖进推文"; setTimeout(() => btn.lastChild.textContent = `${imgs.length} 图`, 4000); }
+    });
+    document.body.append(btn);
+  }
   addEventListener("keydown", e => {
     if (["ArrowDown", "PageDown", " ", "j"].includes(e.key)) { e.preventDefault(); go(cur + 1); }
     if (["ArrowUp", "PageUp", "k"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
