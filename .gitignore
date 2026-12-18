@@ -1,0 +1,7 @@
+# personal data — never commit
+config.json
+raw/
+out/
+*.db
+.DS_Store
+__pycache__/

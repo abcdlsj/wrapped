@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a14">
+<title>Wrapped</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="deck"></main>
+<script>
+  // dev entry: ?v=public|internal picks out/data.<v>.js. The bundled single-file pages in out/dist/ don't need this.
+  const v = new URLSearchParams(location.search).get("v") === "public" ? "public" : "internal";
+  document.write(`<script src="../out/data.${v}.js"><\/script><script src="../out/copy.${v}.js" onerror="0"><\/script>`);
+</script>
+<script src="app.js"></script></body></html>
