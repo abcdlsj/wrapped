@@ -128,6 +128,17 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 - 分享版发出去之前，请用户自己快速翻一遍。
 - 告诉用户：年底想刷新数据，重跑第 3–6 步即可。
 
+### 8. 部署（用户想放到网上时才做）
+**部署是对外发布，先问用户，得到同意再做。对内版绝不部署。**
+
+1. 问用户网址；没有自己网站的，推荐 GitHub Pages。把网址写进 `config.json` 的 `site_url`，重跑 `python3 etl/bundle.py public`。
+2. 准备一个目录，放三个文件：`out/dist/wrapped-<year>-public.html` 改名为 `index.html`，以及 `out/dist/og.png` 和 `out/dist/metrics.public.json`。
+3. 选一种方式发布：
+   - **GitHub Pages**：新建一个公开仓库（比如 `<user>/wrapped-<year>`），把这三个文件推上去，然后运行 `gh api -X POST repos/<user>/<repo>/pages -f "source[branch]=main" -f "source[path]=/"`。网址是 `https://<user>.github.io/<repo>/`。
+   - **Cloudflare Pages**：`npx wrangler pages deploy <目录> --project-name wrapped-<year>`。
+   - **已有静态站**：把这三个文件放进对应目录即可。
+4. 部署完用 `curl -sI <网址>` 和 `curl -sI <网址>og.png` 确认都是 200，再把网址告诉用户。
+
 ## 卡片一览
 
 | id | 内容 | 数据来源 |
