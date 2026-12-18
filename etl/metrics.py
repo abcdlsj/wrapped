@@ -519,6 +519,12 @@ def redact(M):
     if "sumi" in P:
         ok = set(CUR.get("public_sumi_spaces", []))
         P["sumi"]["spaces"] = [s if s in ok else f"空间 {i + 1}" for i, s in enumerate(P["sumi"]["spaces"])]
+    # custom slash commands can carry internal workflow names; keep only well-known built-ins
+    BUILTIN = {"/resume", "/clear", "/model", "/mcp", "/plugin", "/plugins", "/reload-plugins", "/compact", "/init", "/review",
+               "/config", "/cost", "/help", "/login", "/logout", "/memory", "/permissions", "/status", "/doctor", "/agents",
+               "/hooks", "/context", "/export", "/exit", "/rewind", "/usage", "/add-dir", "/ide", "/vim", "/theme",
+               "/statusline", "/todos", "/upgrade", "/new", "/fork", "/tree", "/settings", "/skills"}
+    P["ai"]["slash_top"] = [[k, v] for k, v in P["ai"]["slash_top"] if k in BUILTIN]
     P["redacted"] = True
     return P
 
