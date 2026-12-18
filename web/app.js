@@ -403,7 +403,7 @@ const CARDS = {
     return `<section class="card" style="background:#ff3b30;color:#fff">
       <div class="kicker"><span class="dot"></span>最拼的一天</div>
       <div class="h1" style="margin-top:50px">${c("marathon_title", "这一天，你没下线")}</div>
-      <div style="margin-top:40px"><span class="huge" style="font-size:400px">${m.hours}</span><span class="unit" style="font-size:96px">小时</span></div>
+      <div style="margin-top:40px;"><span class="huge" style="font-size:400px">${m.hours}</span><span class="unit" style="font-size:96px">小时</span></div>
       <div class="body">${md(m.date)}，${label}</div>
       ${m.first ? `<div style="margin-top:80px">
         <div style="position:relative;height:90px;background:rgba(0,0,0,.2);border-radius:14px">
@@ -718,6 +718,13 @@ if (shareId) {
     if (e.key === "End") { e.preventDefault(); go(slots.length - 1); }
   });
 }
+
+// big numbers come from user data and can be longer than the layout expects: keep "number + unit" on one line, shrink to fit
+document.querySelectorAll(".card span.huge").forEach(el => {
+  const row = el.parentElement; row.style.whiteSpace = "nowrap";
+  let px = parseFloat(getComputedStyle(el).fontSize);
+  while (row.scrollWidth > row.clientWidth + 1 && px > 120) { px *= .94; el.style.fontSize = px + "px"; }
+});
 
 // tooltip: hover on desktop, tap on touch screens
 const tip = document.createElement("div"); tip.id = "tip"; document.body.append(tip);

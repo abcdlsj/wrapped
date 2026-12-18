@@ -109,7 +109,8 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 # public 版同样再做一遍（用 public 的事实，名字已经脱敏）
 ```
 
-- 口吻参考 Spotify Wrapped：好玩、有梗、像损友吐槽，但真诚、不油腻、不用 emoji。
+- 口吻：像熟人发微信吐槽，说人话。每句都要落在具体的数字、项目或时间上，别写成营销号文案（提示词里有完整要求和正反例）。
+- `apply` 提示「generic phrasing」时，把那几条改成大白话再 apply 一次。
 - `apply` 提示「numbers not found」时逐条核对。确实是编造的就改掉；是合理的换算（百分比、约数）可以保留。
 - 如果用户偏好用某个命令行模型，可以在 `config.json` 里设 `"llm_command": ["claude", "-p"]`，然后跑 `python3 etl/copy.py run internal`。
 
@@ -119,7 +120,8 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 - 有问题就改 `web/app.js` 里对应卡片的模板或 `web/style.css`，再重跑。
 - 分享图的模板在 `web/app.js` 的 `SHARE` 里，单独预览：`web/index.html?v=public&share=<id>`。
 - 「分享到 X」按钮：手机上通过系统分享面板一次带 4 张图；电脑上打开 X 发推框，同时下载 4 张图（X 的网页接口不能带图）。
-- 要部署到网站时，在 `config.json` 里加 `"site_url": "https://example.com/wrapped/2026/"`，og:image 才会是绝对地址（X 的预览卡必须用绝对地址）。部署时把 `out/dist/og.png` 和网页放在同一目录。
+- 要部署到网站时，在 `config.json` 里加 `"site_url": "https://example.com/wrapped/2026/"`，og:image 才会是绝对地址（X 的预览卡必须用绝对地址）。部署时把 `out/dist/og.png` 和网页放在同一目录。其他可选站点项（`favicon`、`back_link`、`compare_url`、`credit`）见 README。
+- 大数字放不下时，页面会自动缩小字号，不用手动调。
 
 ### 7. 交付
 按「你要交付什么」第 3 条写总结。
@@ -134,6 +136,7 @@ python3 etl/copy.py apply internal     # 校验数字，编译成 out/copy.inter
 | numbers | 六格总账 | 所有源 |
 | ai | token 总量、prompt 数、口头禅、最长会话 | Claude Code / Pi / Codex |
 | attitude | 谢谢 vs 发火、请、夸奖、最长 prompt | prompt 文本（只做计数） |
+| review | 年度绩效考评表：五项评级按固定规则从统计算出，红章按谢谢/发火比例 | prompt + git（+ WakaTime） |
 | lines | AI 写了多少新增代码 | WakaTime |
 | models | 模型换代、各模型 token | Claude stats / Pi |
 | tools | 今年新装的 AI coding 工具 | 本机目录 |
