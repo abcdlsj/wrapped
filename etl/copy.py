@@ -50,7 +50,10 @@ def facts(M):
 
     def slim(o, depth=0):
         if isinstance(o, dict):
-            return {k: slim(v, depth + 1) for k, v in o.items() if k not in drop and not k.endswith("_subj")}
+            d = {k: slim(v, depth + 1) for k, v in o.items() if k not in drop and not k.endswith("_subj")}
+            # lists are cut to 15 below; keep the real length so the copy doesn't count the truncated list
+            d.update({f"{k}_count": len(v) for k, v in o.items() if k in d and isinstance(v, list) and len(v) > 15})
+            return d
         if isinstance(o, list):
             return [slim(v, depth + 1) for v in o[:15]]
         return o

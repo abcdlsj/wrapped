@@ -538,6 +538,7 @@ const CARDS = {
       <div class="mine" style="position:relative;margin-top:50px;display:none">
         <button class="copy-prompt" style="width:100%;border:0;border-radius:28px;background:var(--lime);color:var(--ink);padding:34px 40px;font:700 40px/1.3 var(--cn);text-align:left;cursor:pointer">
           我也想要一份 →<div style="font:500 28px/1.5 var(--mono);opacity:.7;margin-top:10px">点一下复制，发给 Claude Code / Codex</div></button>
+        <a class="vs" style="display:none;margin-top:22px;border:3px solid rgba(255,255,255,.45);border-radius:28px;padding:26px 40px;color:#fff;text-decoration:none;font:700 36px/1.3 var(--cn)">跑完了？和 ${esc(D.user)} 比一比 →</a>
       </div>
       ${foot("end")}
     </section>`;
@@ -703,6 +704,8 @@ if (shareId) {
       (navigator.clipboard ? navigator.clipboard.writeText(ask) : Promise.reject()).then(done, () => prompt("复制这句话发给你的 agent：", ask));
     }));
   }
+  const vs = (window.SITE || {}).compare_url; // optional 1v1 page, config.json "compare_url"
+  if (vs) document.querySelectorAll(".vs").forEach(a => { a.href = vs; a.style.display = "block"; });
   const back = (window.SITE || {}).back_link; // optional "← home" link, config.json "back_link": {"label", "href"}
   if (back && back.href) {
     const a = document.createElement("a"); a.className = "back-home"; a.href = back.href; a.textContent = back.label || "←";
