@@ -69,7 +69,7 @@ python3 etl/copy.py apply internal    # 校验文案里的数字；分享版把 
 "back_link": {"label": "← example.com", "href": "/"}
 ```
 
-`site_url` 让链接在 X 上显示大图预览，并加上 canonical。
+`site_url` 让链接在 X 上显示大图预览，并加上 canonical。结尾卡有一个「我也想要一份」按钮，访客点一下就能复制一句话发给自己的 agent；不想要就设 `"credit": false`。
 
 ## 卡片
 

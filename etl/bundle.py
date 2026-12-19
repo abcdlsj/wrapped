@@ -18,10 +18,11 @@ if v == "public":
     #   site_url  "https://example.com/wrapped/2026/"  -> absolute og:image (X needs it) + canonical
     #   favicon   "/favicon.svg"
     #   back_link {"label": "← example.com", "href": "/"}
+    #   credit    false  -> hide the "我也想要一份" button on the end card
     cfg = json.load(open(os.path.join(R, "config.json"))) if os.path.exists(os.path.join(R, "config.json")) else {}
     q = lambda x: H.escape(str(x), quote=True)
     site = (cfg.get("site_url") or "").rstrip("/")
-    site_js = {"url": site + "/" if site else "", "back_link": cfg.get("back_link")}
+    site_js = {"url": site + "/" if site else "", "credit": cfg.get("credit", True), "back_link": cfg.get("back_link")}
     if site: meta += f'<link rel="canonical" href="{q(site)}/"><meta property="og:url" content="{q(site)}/">'
     if cfg.get("favicon"): meta += f'<link rel="icon" href="{q(cfg["favicon"])}">'
     og = os.path.join(R, "out", "png", "share-og.png")

@@ -93,7 +93,7 @@ The public page is one self-contained file. Rename it to `index.html` and upload
 "back_link": {"label": "← example.com", "href": "/"}
 ```
 
-`site_url` makes the link preview work on X and adds a canonical link.
+`site_url` makes the link preview work on X and adds a canonical link. The end card has a 「我也想要一份」 button that copies a one-line prompt for visitors; set `"credit": false` to hide it.
 
 ## Layout
 
